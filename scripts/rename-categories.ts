@@ -83,6 +83,22 @@ const NOMBRES: Record<string, string> = {
   'muebles-sillas-y-organizadores': 'Muebles y organización',
   'repuestos-oster': 'Repuestos y accesorios',
 
+  // --- Segunda pasada: las que el primer barrido no vio ---
+  // El primer barrido solo miró las que tienen productos, y varias vacías
+  // seguían con la etiqueta cruda del proveedor. «Lampara acrilico» ni
+  // siquiera concuerda en género.
+  'lampara-acrilico': 'Lámparas acrílicas',
+  'hogar-electro-menores': 'Electrodomésticos pequeños',
+  'electro-cocina-y-mesa': 'Accesorios de cocina',
+  'ferreteria-coccion': 'Estufas y hornos',
+  'hogar-climatizacion': 'Ventilación y clima',
+  'agro-herramientas-manuales': 'Herramienta de mano',
+  'herramientas-manuales': 'Herramienta de mano',
+  'agro-alambres-y-cables-electricos': 'Alambre y cable',
+  'alambres-y-cables-electricos': 'Alambre y cable eléctrico',
+  'agro-canecas-papeleras-y-tanques': 'Canecas y recipientes',
+  'ferreteria-canecas-papeleras-y-tanques': 'Canecas y recipientes',
+
   // --- Nivel 3: marcas del proveedor y nombres mal formados por la importación ---
   // «Repuestos imusa» y «Repuestos oster» nombran la marca; el resto venía con
   // la tilde comida, doble espacio o la sigla pegada como la escribió el

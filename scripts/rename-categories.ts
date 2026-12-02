@@ -27,6 +27,16 @@ const revertir = process.argv.includes('--revertir')
 
 /** slug actual → nombre nuevo. El slug es la llave porque no cambia. */
 const NOMBRES: Record<string, string> = {
+  // --- Departamentos ---
+  // Agro, Electro y Ferretería ya se distinguían de los del proveedor
+  // (Agroindustria, Electrodomésticos, Ferretería y construcción). Estos tres
+  // coincidían palabra por palabra, así que se diferencian añadiendo lo que de
+  // verdad contienen, sin soltar la palabra con la que busca el comprador:
+  // quitarle «hogar» a Hogar costaría la búsqueda que trae el tráfico.
+  'hogar': 'Hogar y menaje',
+  'maquinaria': 'Maquinaria y equipos',
+  'tecnologia': 'Audio y video',
+
   // --- Agro ---
   'cartonplast': 'Láminas y perfiles plásticos',
   'herramientas-para-el-agro': 'Herramienta agrícola',

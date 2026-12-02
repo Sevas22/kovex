@@ -24,11 +24,11 @@ const TEXTOS: Record<string, string> = {
     'Electrodomésticos al por mayor para almacenes y distribuidores: neveras, lavadoras y estufas Haceb, Mabe y Electrolux, y línea pequeña Oster y Hamilton Beach.',
   Ferretería:
     'Ferretería y construcción al por mayor: enchape y sanitarios Corona, grifería Grival, línea eléctrica Mercury, herramienta Abracol, brochas Caribe y lámina Acesco.',
-  'Hogar y menaje':
+  Hogar:
     'Artículos para el hogar al por mayor: ollas Imusa, plástico Rimax y Plastired, vajilla Corona, cristalería Cristar y colchones Spring. Precio por volumen.',
-  'Maquinaria y equipos':
+  Maquinaria:
     'Maquinaria liviana al por mayor: motobombas, motores a gasolina y generadores Tracker para agro, construcción y respaldo eléctrico. Envíos a toda Colombia.',
-  'Audio y video':
+  Tecnología:
     'Televisores y audio al por mayor para almacenes: Samsung, Hyundai y Haier, con accesorios de cómputo, precio por volumen y despacho a toda Colombia.',
 }
 

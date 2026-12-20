@@ -36,3 +36,10 @@ respaldo-lanzamiento.json
 precios-proveedor.csv
 scripts/cache-feed.json
 scripts/respaldo-nombres.json
+
+# El inventario que manda el cliente trae la columna de costo, y este
+# repositorio es público: publicarlo sería publicar sus márgenes.
+scripts/datos/inventario-*.csv
+# Las fotos ya procesadas, para cargarlas a producción con --carpeta. Son de
+# terceros: no se publican en el repositorio.
+/fotos-desechables/

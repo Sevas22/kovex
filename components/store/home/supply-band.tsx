@@ -2,9 +2,11 @@ import type { LucideIcon } from 'lucide-react'
 import { ArrowRightIcon, CalendarClockIcon, PackageIcon, ReceiptTextIcon } from 'lucide-react'
 import Link from 'next/link'
 import { PalletLoad } from './pallet-load'
+import { SupplyCarousel } from './supply-carousel'
 import { WhatsAppIcon } from '@/components/brand/whatsapp-icon'
+import { ProductImage } from '@/components/store/product-image'
 import { Button } from '@/components/ui/button'
-import type { CatalogFigures } from '@/lib/server/catalog'
+import type { CatalogFigures, ProductThumb } from '@/lib/server/catalog'
 import type { Department, ProductSummary } from '@/lib/types'
 
 /**
@@ -15,28 +17,27 @@ import type { Department, ProductSummary } from '@/lib/types'
  * Meter el naranja habría abierto un tercer color de acento en una paleta que
  * solo tiene dos.
  *
- * Una línea por departamento real, que es lo que pidió el cliente: el beneficio
- * de comprarla aquí. La versión anterior traía tres líneas —HORECA, maquinaria
- * industrial, embalaje— que no existen como categoría y enlazaban a una
- * búsqueda; se fueron. Si el cliente quiere anunciar esas tres, lo correcto es
- * crearlas como departamento y que entren aquí solas.
+ * Una diapositiva por departamento real: qué gana la operación comprando esa
+ * línea aquí, y tres productos de verdad de esa misma línea. La versión
+ * anterior traía tres líneas inventadas —HORECA, maquinaria industrial,
+ * embalaje— que no existen como categoría; se fueron. Si el cliente quiere
+ * anunciar esas tres, lo correcto es crearlas como departamento y que entren
+ * aquí solas.
  *
- * Esa lista va en texto, sin foto, y no por ahorro: la reja de departamentos
- * con foto es `DepartmentGrid`, y está dos secciones más abajo en el mismo
- * home. Repetir aquí las mismas seis tarjetas con una estiba ilustrada encima
- * era decir dos veces lo mismo, la segunda peor: a 124 px, cuatro fotos de
- * producto distintas se leen como una mancha, y los productos sin foto metían
- * el monograma de relleno dentro del montaje. Lo paletizado se sostiene con un
- * solo montaje grande, que es donde se alcanza a ver de qué está hecho.
+ * Va en carrusel y no en reja por dos razones. Una, la reja de departamentos
+ * con foto ya existe dos secciones más abajo (`DepartmentGrid`): repetirla
+ * arriba era decir dos veces lo mismo. Y dos, una reja de siete obliga a
+ * dejar un hueco en la última fila; la pista deslizante crece sin descuadrarse
+ * cuando el cliente abra la octava línea.
  */
 
 /**
- * El beneficio de comprar cada línea en KOVEX, no la descripción del
- * departamento (esa ya está en su propia página).
+ * Lo que gana la operación comprando cada línea en KOVEX, no la descripción
+ * del departamento (esa ya está en su propia página).
  *
- * Todos rondan los ochenta caracteres a propósito: entran en dos renglones y
- * las filas quedan parejas. Son textos de venta, no datos del catálogo: hay
- * que pasárselos al cliente antes de publicar.
+ * Todos rondan los ochenta caracteres a propósito: entran en tres renglones y
+ * las diapositivas quedan parejas. Son textos de venta, no datos del catálogo:
+ * hay que pasárselos al cliente antes de publicar.
  */
 const BENEFICIOS: Record<string, string> = {
   agro: 'Insumos y equipo de campo, con precio por escala y despacho coordinado a finca.',
@@ -62,6 +63,7 @@ export function SupplyBand({
   departments,
   figures,
   products = [],
+  lineProducts = {},
 }: {
   whatsappUrl: string
   departments: Department[]
@@ -69,6 +71,8 @@ export function SupplyBand({
   /** Para el montaje: fotos del propio catálogo, porque el collage del mockup
    *  no existe como archivo y no se puede inventar. */
   products?: ProductSummary[]
+  /** Productos de cada departamento, por slug, para su diapositiva. */
+  lineProducts?: Record<string, ProductThumb[]>
 }) {
   return (
     // Sin `overflow-hidden`: crea un contenedor de scroll, y el reveal usa
@@ -151,32 +155,75 @@ export function SupplyBand({
           />
         </div>
 
-        {/* Las líneas, con su beneficio y su volumen. Filetes en vez de cajas:
-            es un índice de capacidades, no una segunda vitrina. */}
-        {/* Entra de una, no escalonada: el escalonado está calibrado para rejas
-            altas con foto, y sobre una lista compacta deja el último renglón
-            casi invisible mientras los demás ya se leen. */}
-        <ul className="reveal mt-14 grid border-t border-white/12 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3 lg:gap-x-14">
-          {departments.map((d) => (
-            <li key={d.slug} className="border-b border-white/12">
-              <Link href={`/catalogo/${d.slug}`} className="group block py-5">
-                <div className="flex items-baseline gap-3">
-                  <h3 className="font-display text-[0.82rem] leading-tight uppercase transition-colors group-hover:text-brand-cyan">
-                    {d.name}
-                  </h3>
-                  <span className="ml-auto shrink-0 text-[0.68rem] text-white/35 tabular">
-                    {d.productCount.toLocaleString('es-CO')} ref.
-                  </span>
-                </div>
-                {/* El recorte es una red: si mañana entra un departamento sin
-                    beneficio escrito, su descripción no descuadra la fila. */}
-                <p className="mt-2 line-clamp-2 text-[0.82rem] leading-relaxed text-white/55">
-                  {BENEFICIOS[d.slug] ?? d.description ?? BENEFICIO_GENERAL}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="reveal mt-16">
+          {/* El encabezado también deja el renglón donde se apoyan las flechas.
+              El hueco solo en lg, que es donde las flechas existen: en móvil
+              partía el título en tres renglones para nada. */}
+          <h3 className="mb-6 font-display text-[0.95rem] uppercase sm:text-[1.1rem] lg:pr-28">
+            Lo que gana tu operación, línea por línea
+          </h3>
+
+          <SupplyCarousel label="Líneas de abastecimiento">
+            {departments.map((d) => {
+              const vitrina = lineProducts[d.slug] ?? []
+              return (
+                <li key={d.slug} className="w-[78%] shrink-0 snap-start sm:w-[46%] lg:w-[31.6%]">
+                  <div className="flex h-full flex-col rounded-lg border border-white/12 bg-white/[0.03] p-6 transition-colors hover:border-brand-cyan/40">
+                    <div className="flex items-baseline gap-3">
+                      <h4 className="font-display text-[0.85rem] leading-tight uppercase">{d.name}</h4>
+                      <span className="ml-auto shrink-0 text-[0.68rem] text-white/35 tabular">
+                        {d.productCount.toLocaleString('es-CO')} ref.
+                      </span>
+                    </div>
+
+                    {/* El recorte es una red: si mañana entra un departamento
+                        sin beneficio escrito, su descripción no descuadra la
+                        diapositiva. */}
+                    <p className="mt-3 line-clamp-3 text-[0.85rem] leading-relaxed text-white/60">
+                      {BENEFICIOS[d.slug] ?? d.description ?? BENEFICIO_GENERAL}
+                    </p>
+
+                    {/* Fotos reales de la línea, sobre blanco porque así vienen
+                        del catálogo. Solo entran productos que tienen foto. */}
+                    {vitrina.length > 0 ? (
+                      <ul className="mt-5 grid grid-cols-3 gap-2">
+                        {vitrina.map((p) => (
+                          <li key={p.slug}>
+                            <Link
+                              href={`/producto/${p.slug}`}
+                              title={p.name}
+                              className="block overflow-hidden rounded-md bg-white transition-transform duration-300 hover:-translate-y-0.5"
+                            >
+                              <div className="relative aspect-square">
+                                <ProductImage
+                                  src={p.image}
+                                  alt={p.name}
+                                  sizes="(max-width: 640px) 25vw, 120px"
+                                  className="p-2"
+                                />
+                              </div>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+
+                    <Link
+                      href={`/catalogo/${d.slug}`}
+                      className="group/linea mt-auto flex items-center gap-1.5 pt-5 text-xs font-semibold text-brand-cyan"
+                    >
+                      Ver línea
+                      <ArrowRightIcon
+                        className="size-3.5 transition-transform group-hover/linea:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                </li>
+              )
+            })}
+          </SupplyCarousel>
+        </div>
       </div>
     </section>
   )

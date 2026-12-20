@@ -23,6 +23,7 @@ import { getSiteUrl } from '@/lib/server/site-url'
 import {
   getBrands,
   getCatalogFigures,
+  getDepartmentProducts,
   getDepartments,
   getFeaturedProducts,
   getShowcaseProducts,
@@ -62,8 +63,9 @@ const PROMISE_WORDS = [
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
-  const [departments, featured, showcase, brands, store, figures] = await Promise.all([
+  const [departments, lineProducts, featured, showcase, brands, store, figures] = await Promise.all([
     getDepartments(),
+    getDepartmentProducts(),
     getFeaturedProducts(8),
     getShowcaseProducts(6),
     getBrands(12),
@@ -153,6 +155,7 @@ export default async function HomePage() {
         departments={departments}
         figures={figures}
         products={showcase}
+        lineProducts={lineProducts}
       />
       <PromiseBar />
 

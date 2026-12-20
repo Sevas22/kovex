@@ -15,18 +15,11 @@ import { MissionValues } from '@/components/store/home/mission-values'
 import { PromiseBar } from '@/components/store/home/promise-bar'
 import { SectionHeading } from '@/components/store/home/section-heading'
 import { StatementBanner } from '@/components/store/home/statement-banner'
-import { SupplyBand } from '@/components/store/home/supply-band'
 import { JsonLd } from '@/components/store/json-ld'
 import { ProductCard } from '@/components/store/product-card'
 import { COMPANY } from '@/lib/company'
 import { getSiteUrl } from '@/lib/server/site-url'
-import {
-  getBrands,
-  getCatalogFigures,
-  getDepartments,
-  getFeaturedProducts,
-  getShowcaseProducts,
-} from '@/lib/server/catalog'
+import { getBrands, getCatalogFigures, getDepartments, getFeaturedProducts } from '@/lib/server/catalog'
 import { getPublicStoreInfo } from '@/lib/server/settings'
 import { whatsappLink } from '@/lib/whatsapp'
 
@@ -62,10 +55,9 @@ const PROMISE_WORDS = [
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
-  const [departments, featured, showcase, brands, store, figures] = await Promise.all([
+  const [departments, featured, brands, store, figures] = await Promise.all([
     getDepartments(),
     getFeaturedProducts(8),
-    getShowcaseProducts(6),
     getBrands(12),
     getPublicStoreInfo(),
     getCatalogFigures(),
@@ -148,12 +140,6 @@ export default async function HomePage() {
         }}
       />
       <Hero whatsappUrl={quoteUrl} categories={departments.map((d) => d.name)} />
-      <SupplyBand
-        whatsappUrl={quoteUrl}
-        departments={departments}
-        figures={figures}
-        products={showcase}
-      />
       <PromiseBar />
 
       <StatementBanner

@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { getCategoryIndex, toLinks } from './categories'
 import { attachPriceTiers, type PricingColumns } from './product-pricing'
 import { db } from './db'
-import { normalizeText, sinPrefijoRef } from '@/lib/text'
+import { normalizeText } from '@/lib/text'
 import type { Category, CategoryLink, Department, ProductDetail, ProductSpec, ProductSummary } from '@/lib/types'
 
 export type CatalogSort = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre' | 'recientes'
@@ -55,7 +55,7 @@ export async function listProducts(query: CatalogQuery): Promise<CatalogResult> 
 
   const base = [sql`p.is_active`]
   if (current) base.push(sql`p.category_id = any(${index.subtreeIds(current.id)})`)
-  const words = normalizeText(sinPrefijoRef(query.q ?? '')).split(' ').filter(Boolean).slice(0, 6)
+  const words = normalizeText(query.q ?? '').split(' ').filter(Boolean).slice(0, 6)
   for (const w of words) base.push(sql`p.search_text like ${`%${w}%`}`)
   if (query.inStock) base.push(sql`(not p.track_inventory or p.stock - p.reserved > 0)`)
   if (query.price === 'con-precio') base.push(sql`p.price is not null`)
@@ -142,39 +142,6 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductSummary[]> 
   `
   return attachPriceTiers(rows)
 }
-
-/**
- * Mercancía para el montaje de la banda de abastecimiento.
- *
- * No sirve `getFeaturedProducts`: los destacados mezclan mecedoras y vajilla, y
- * el montaje tiene que leerse como abastecimiento —electrodomésticos, equipo y
- * herramienta—, que es el concepto que mandó el cliente. Se exige foto propia
- * porque una celda con el monograma de respaldo rompe el montaje.
- */
-export async function getShowcaseProducts(limit = 6): Promise<ProductSummary[]> {
-  const rows = await db()<(ProductSummary & PricingColumns)[]>`
-    with recursive tree as (
-      select id, id as root from public.categories where slug in ('electro', 'maquinaria', 'ferreteria')
-      union all
-      select c.id, t.root from public.categories c join tree t on c.parent_id = t.id
-    )
-    , elegidos as (
-      select p.id,
-             row_number() over (partition by t.root order by p.is_featured desc, p.created_at desc) as pos
-      from public.products p
-      join tree t on t.id = p.category_id
-      where p.is_active and p.images[1] is not null
-    )
-    select ${summaryColumns()}
-    from public.products p
-    join elegidos e on e.id = p.id and e.pos <= 2
-    cross join public.store_settings s
-    order by e.pos, p.id
-    limit ${limit}
-  `
-  return attachPriceTiers(rows)
-}
-
 
 export interface CatalogFigures {
   products: number

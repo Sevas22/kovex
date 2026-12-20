@@ -1,5 +1,4 @@
 import { formatCOP } from './format'
-import { referenciaPublica } from './text'
 import type { OrderKind } from './types'
 
 export function whatsappLink(number: string, text?: string): string {
@@ -48,7 +47,7 @@ export function buildOrderMessage(d: OrderMessageData): string {
         ? 'precio a cotizar'
         : `${formatCOP(i.unitPrice * i.quantity)} (${formatCOP(i.unitPrice)} c/u${discount > 0 ? `, −${discount}% por volumen` : ''})`
     const unit = i.unit.toLowerCase() === 'unidad' ? '' : ` (${i.unit.toLowerCase()})`
-    return `• ${i.quantity} × ${i.name}${unit}${i.sku ? ` [ref. ${referenciaPublica(i.sku)}]` : ''} — ${unitPrice}`
+    return `• ${i.quantity} × ${i.name}${unit}${i.sku ? ` [ref. ${i.sku}]` : ''} — ${unitPrice}`
   })
 
   const totals: string[] = []

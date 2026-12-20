@@ -335,18 +335,6 @@
     .reveal-children > *:nth-child(6) {
       animation-range: entry 28% cover 46%;
     }
-    /* Las cuadrículas largas —destacados, resultados del catálogo— pasan de
-       seis hijos. Sin estos tres, del séptimo en adelante caían en el rango
-       base, el más temprano, y entraban antes que los del medio. */
-    .reveal-children > *:nth-child(7) {
-      animation-range: entry 32% cover 50%;
-    }
-    .reveal-children > *:nth-child(8) {
-      animation-range: entry 36% cover 54%;
-    }
-    .reveal-children > *:nth-child(9) {
-      animation-range: entry 40% cover 58%;
-    }
 
     /* Trazos que se dibujan y puntos que aparecen (monograma). */
     .draw-on-view {
@@ -425,28 +413,6 @@
     inset: 0;
     border-radius: 0;
   }
-  /* Film estirable sobre una carga paletizada: la lámina, las arrugas que deja
-     al tensarse y el canto de cada vuelta del rollo. Lo que lo hace leer como
-     plástico no es el brillo sino el backdrop-filter: la mercancía de debajo
-     pierde un punto de saturación y de nitidez, igual que tras el film real. */
-  .stretch-film {
-    background-image:
-      repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.14) 0 1px, transparent 1px 44px),
-      repeating-linear-gradient(97deg, rgb(255 255 255 / 0.08) 0 2px, transparent 2px 13px),
-      linear-gradient(
-        115deg,
-        rgb(255 255 255 / 0.24),
-        rgb(255 255 255 / 0.04) 36%,
-        rgb(255 255 255 / 0.03) 64%,
-        rgb(0 200 255 / 0.14)
-      );
-    -webkit-backdrop-filter: blur(0.7px) saturate(0.82);
-    backdrop-filter: blur(0.7px) saturate(0.82);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.18),
-      inset 0 -20px 26px -20px rgb(7 22 41 / 0.6);
-  }
-
   /* Trama de líneas a 45°, muy tenue, para dar textura a los fondos oscuros. */
   .diag-lines {
     background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 24px);

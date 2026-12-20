@@ -19,13 +19,7 @@ import { JsonLd } from '@/components/store/json-ld'
 import { ProductCard } from '@/components/store/product-card'
 import { COMPANY } from '@/lib/company'
 import { getSiteUrl } from '@/lib/server/site-url'
-import {
-  getBrands,
-  getCatalogFigures,
-  getDepartments,
-  getFeaturedProducts,
-  getShowcaseProducts,
-} from '@/lib/server/catalog'
+import { getBrands, getCatalogFigures, getDepartments, getFeaturedProducts } from '@/lib/server/catalog'
 import { getPublicStoreInfo } from '@/lib/server/settings'
 import { whatsappLink } from '@/lib/whatsapp'
 
@@ -61,10 +55,9 @@ const PROMISE_WORDS = [
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
-  const [departments, featured, showcase, brands, store, figures] = await Promise.all([
+  const [departments, featured, brands, store, figures] = await Promise.all([
     getDepartments(),
     getFeaturedProducts(8),
-    getShowcaseProducts(6),
     getBrands(12),
     getPublicStoreInfo(),
     getCatalogFigures(),
@@ -147,9 +140,6 @@ export default async function HomePage() {
         }}
       />
       <Hero whatsappUrl={quoteUrl} categories={departments.map((d) => d.name)} />
-      {/* SupplyBand retirada del home el 19/12/2026: con ella la ruta / se
-          colgaba en producción hasta el tope de 300 s de Vercel. El componente
-          se queda en el repositorio; vuelve cuando esté entendida la causa. */}
       <PromiseBar />
 
       <StatementBanner

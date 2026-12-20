@@ -1,36 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { cartTotals, type CartItem } from '@/lib/cart-totals'
-import {
-  formatPhone,
-  normalizePhone,
-  normalizeText,
-  referenciaPublica,
-  sinPrefijoRef,
-  slugify,
-  titleCase,
-} from '@/lib/text'
+import { formatPhone, normalizePhone, normalizeText, slugify, titleCase } from '@/lib/text'
 import type { ProductSummary } from '@/lib/types'
 import { buildOrderMessage } from '@/lib/whatsapp'
 
 describe('texto', () => {
-  it('antepone KVX a la referencia sin repetirlo', () => {
-    assert.equal(referenciaPublica('185HL1100-S'), 'KVX185HL1100-S')
-    assert.equal(referenciaPublica('  BOLSA KRAFT 1/2 '), 'KVXBOLSA KRAFT 1/2')
-    // Idempotente: volver a pasarla por la función no la duplica.
-    assert.equal(referenciaPublica('KVX185HL1100-S'), 'KVX185HL1100-S')
-    assert.equal(referenciaPublica(referenciaPublica('7701')), 'KVX7701')
-  })
-
-  it('quita el prefijo de lo que se busca, para que la referencia copiada encuentre', () => {
-    assert.equal(sinPrefijoRef('KVX185HL1100-S'), '185HL1100-S')
-    assert.equal(sinPrefijoRef('kvx-7701'), '7701')
-    assert.equal(sinPrefijoRef('kvx 7701'), '7701')
-    // Sin prefijo no toca nada, y no se come un «kvx» pegado a otra palabra.
-    assert.equal(sinPrefijoRef('185HL1100-S'), '185HL1100-S')
-    assert.equal(sinPrefijoRef('vaso 9 onz'), 'vaso 9 onz')
-  })
-
   it('normaliza para búsqueda sin tildes ni signos', () => {
     assert.equal(normalizeText('Pintura  Corona® 1 GALÓN'), 'pintura corona 1 galon')
     assert.equal(normalizeText('Ferretería'), 'ferreteria')
@@ -101,7 +76,7 @@ describe('mensaje de WhatsApp', () => {
       url: 'https://kovex.co/pedido/abc',
     })
     assert.match(msg, /\*Pedido KVX-1001\*/)
-    assert.match(msg, /• 4 × Brocha \[ref\. KVXB-1\] — \$\s?20\.400/)
+    assert.match(msg, /• 4 × Brocha \[ref\. B-1\] — \$\s?20\.400/)
     assert.match(msg, /• 1 × Pintura \(galón\) — precio a cotizar/)
     assert.match(msg, /Hay productos por cotizar/)
     assert.match(msg, /Ciudad: Bogotá/)

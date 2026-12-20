@@ -10,32 +10,6 @@ export function normalizeText(value: string): string {
     .trim()
 }
 
-/** Con lo que KOVEX antecede sus referencias de cara al cliente. */
-export const PREFIJO_REF = 'KVX'
-
-/**
- * La referencia como la ve el cliente: KVX pegado al código del producto.
- *
- * Es presentación, no dato. En la base el sku se queda tal como llega del
- * proveedor o del inventario del cliente, porque es la llave con la que se
- * cruzan las importaciones: si se le escribiera el prefijo encima, la
- * siguiente sincronización no reconocería sus propios productos y los
- * volvería a crear todos.
- */
-export function referenciaPublica(sku: string): string {
-  const limpio = sku.trim()
-  return limpio.toUpperCase().startsWith(PREFIJO_REF) ? limpio : `${PREFIJO_REF}${limpio}`
-}
-
-/**
- * Quita el prefijo de lo que escriba quien busca, para que «KVX185HL1100-S»
- * encuentre el producto cuyo sku es «185HL1100-S». El cliente copia la
- * referencia como la ve en la ficha, y la que ve lleva el prefijo.
- */
-export function sinPrefijoRef(value: string): string {
-  return value.replace(/\bKVX[-\s]?/gi, '')
-}
-
 export function slugify(value: string, maxLength = 80): string {
   return value
     .normalize('NFD')

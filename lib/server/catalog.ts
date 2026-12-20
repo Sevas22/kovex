@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { getCategoryIndex, toLinks } from './categories'
 import { attachPriceTiers, type PricingColumns } from './product-pricing'
 import { db } from './db'
-import { normalizeText, sinPrefijoRef } from '@/lib/text'
+import { normalizeText } from '@/lib/text'
 import type { Category, CategoryLink, Department, ProductDetail, ProductSpec, ProductSummary } from '@/lib/types'
 
 export type CatalogSort = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre' | 'recientes'
@@ -55,7 +55,7 @@ export async function listProducts(query: CatalogQuery): Promise<CatalogResult> 
 
   const base = [sql`p.is_active`]
   if (current) base.push(sql`p.category_id = any(${index.subtreeIds(current.id)})`)
-  const words = normalizeText(sinPrefijoRef(query.q ?? '')).split(' ').filter(Boolean).slice(0, 6)
+  const words = normalizeText(query.q ?? '').split(' ').filter(Boolean).slice(0, 6)
   for (const w of words) base.push(sql`p.search_text like ${`%${w}%`}`)
   if (query.inStock) base.push(sql`(not p.track_inventory or p.stock - p.reserved > 0)`)
   if (query.price === 'con-precio') base.push(sql`p.price is not null`)
@@ -142,86 +142,6 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductSummary[]> 
   `
   return attachPriceTiers(rows)
 }
-
-/**
- * Mercancía para el montaje de la banda de abastecimiento.
- *
- * No sirve `getFeaturedProducts`: los destacados mezclan mecedoras y vajilla, y
- * el montaje tiene que leerse como abastecimiento —electrodomésticos, equipo y
- * herramienta—, que es el concepto que mandó el cliente. Se exige foto propia
- * porque una celda con el monograma de respaldo rompe el montaje.
- */
-export async function getShowcaseProducts(limit = 6): Promise<ProductSummary[]> {
-  const rows = await db()<(ProductSummary & PricingColumns)[]>`
-    with recursive tree as (
-      select id, id as root from public.categories where slug in ('electro', 'maquinaria', 'ferreteria')
-      union all
-      select c.id, t.root from public.categories c join tree t on c.parent_id = t.id
-    )
-    , elegidos as (
-      select p.id,
-             row_number() over (partition by t.root order by p.is_featured desc, p.created_at desc) as pos
-      from public.products p
-      join tree t on t.id = p.category_id
-      where p.is_active and p.images[1] is not null
-    )
-    select ${summaryColumns()}
-    from public.products p
-    join elegidos e on e.id = p.id and e.pos <= 2
-    cross join public.store_settings s
-    order by e.pos, p.id
-    limit ${limit}
-  `
-  return attachPriceTiers(rows)
-}
-
-
-/** Lo mínimo para una miniatura enlazada: ni precio ni inventario hacen falta. */
-export interface ProductThumb {
-  slug: string
-  name: string
-  image: string
-}
-
-/**
- * Unos pocos productos de cada departamento, para el carrusel del home.
- *
- * Son fotos reales de la línea y no un montaje: la idea es que quien mira
- * «Agro» vea lo que de verdad va a encontrar ahí. Entran solo los que tienen
- * foto —una miniatura con el monograma de relleno no muestra nada— y primero
- * las que están guardadas en la tienda: las que siguen enlazadas al CDN del
- * proveedor caducan cuando él rota sus direcciones, y de las 21 del carrusel
- * ya había una en 404. Dentro de eso manda lo destacado, que es lo que el
- * cliente quiere enseñar.
- */
-export const getDepartmentProducts = cache(async (porLinea = 3): Promise<Record<string, ProductThumb[]>> => {
-  const filas = await db()<{ root: string; slug: string; name: string; image: string }[]>`
-    with recursive tree as (
-      select id, id as root from public.categories where parent_id is null and is_active
-      union all
-      select c.id, t.root from public.categories c join tree t on c.parent_id = t.id
-    )
-    , elegidos as (
-      select p.id, t.root,
-             row_number() over (
-               partition by t.root
-               order by (p.images[1] like '/imagenes/%') desc, p.is_featured desc, p.created_at desc
-             ) as pos
-      from public.products p
-      join tree t on t.id = p.category_id
-      where p.is_active and p.images[1] is not null
-    )
-    select d.slug as root, p.slug, p.name, p.images[1] as image
-    from elegidos e
-    join public.products p on p.id = e.id
-    join public.categories d on d.id = e.root
-    where e.pos <= ${porLinea}
-    order by d.slug, e.pos
-  `
-  const porSlug: Record<string, ProductThumb[]> = {}
-  for (const f of filas) (porSlug[f.root] ??= []).push({ slug: f.slug, name: f.name, image: f.image })
-  return porSlug
-})
 
 export interface CatalogFigures {
   products: number

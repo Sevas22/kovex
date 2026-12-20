@@ -6,7 +6,7 @@ import { recordInitialStock } from './inventory'
 import { recalculatePrices } from './prices'
 import { loadSettings } from './settings'
 import type { PricingMode } from '@/lib/pricing'
-import { normalizeText, slugify } from '@/lib/text'
+import { normalizeText, slugify, sinPrefijoRef } from '@/lib/text'
 import type { ProductSpec } from '@/lib/types'
 import { normalizeTiers, type VolumeTier } from '@/lib/volume-pricing'
 
@@ -62,7 +62,9 @@ export async function listAdminProducts(opts: {
 }): Promise<AdminProductPage> {
   const sql = db()
   const conds = [sql`true`]
-  const words = normalizeText(opts.q ?? '').split(' ').filter(Boolean).slice(0, 6)
+  // Con sinPrefijoRef porque el cliente dicta la referencia como la ve en la
+  // tienda, con el KVX delante, y en la base el sku va sin él.
+  const words = normalizeText(sinPrefijoRef(opts.q ?? '')).split(' ').filter(Boolean).slice(0, 6)
   for (const w of words) conds.push(sql`p.search_text like ${`%${w}%`}`)
   if (opts.category) {
     const index = buildCategoryIndex(await getCategories())

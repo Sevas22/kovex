@@ -23,6 +23,7 @@ import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/u
 import { getProductBySlug, getRelatedProducts } from '@/lib/server/catalog'
 import { getSiteUrl } from '@/lib/server/site-url'
 import { getPublicStoreInfo } from '@/lib/server/settings'
+import { referenciaPublica } from '@/lib/text'
 import { whatsappLink } from '@/lib/whatsapp'
 
 interface Props {
@@ -57,7 +58,7 @@ export default async function ProductPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    sku: product.sku,
+    sku: referenciaPublica(product.sku),
     image: product.images,
     description: product.description ?? undefined,
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
@@ -80,7 +81,7 @@ export default async function ProductPage({ params }: Props) {
 
   const askUrl = whatsappLink(
     store.whatsappNumber,
-    `Hola KOVEX, quiero información sobre: ${product.name} (ref. ${product.sku}).`,
+    `Hola KOVEX, quiero información sobre: ${product.name} (ref. ${referenciaPublica(product.sku)}).`,
   )
 
   return (
@@ -137,7 +138,7 @@ export default async function ProductPage({ params }: Props) {
           <div>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {product.brand ? <span className="font-semibold text-brand-blue">{product.brand}</span> : null}
-              <span className="text-muted-foreground">Ref. {product.sku}</span>
+              <span className="text-muted-foreground">Ref. {referenciaPublica(product.sku)}</span>
             </p>
             <h1 className="mt-2 text-2xl leading-tight font-bold text-brand-navy md:text-3xl">{product.name}</h1>
           </div>

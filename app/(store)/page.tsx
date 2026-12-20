@@ -15,6 +15,7 @@ import { MissionValues } from '@/components/store/home/mission-values'
 import { PromiseBar } from '@/components/store/home/promise-bar'
 import { SectionHeading } from '@/components/store/home/section-heading'
 import { StatementBanner } from '@/components/store/home/statement-banner'
+import { SupplyBand } from '@/components/store/home/supply-band'
 import { JsonLd } from '@/components/store/json-ld'
 import { ProductCard } from '@/components/store/product-card'
 import { COMPANY } from '@/lib/company'
@@ -147,9 +148,12 @@ export default async function HomePage() {
         }}
       />
       <Hero whatsappUrl={quoteUrl} categories={departments.map((d) => d.name)} />
-      {/* SupplyBand retirada del home el 19/12/2026: con ella la ruta / se
-          colgaba en producción hasta el tope de 300 s de Vercel. El componente
-          se queda en el repositorio; vuelve cuando esté entendida la causa. */}
+      <SupplyBand
+        whatsappUrl={quoteUrl}
+        departments={departments}
+        figures={figures}
+        products={showcase}
+      />
       <PromiseBar />
 
       <StatementBanner

@@ -9,18 +9,8 @@ function createClient() {
   return postgres(url, {
     // El pooler de Supabase (puerto 6543) trabaja en modo transacción: sin sentencias preparadas.
     prepare: false,
-    // Dos por instancia, no cinco. En Vercel cada invocación vive en su propia
-    // instancia y las instancias se congelan sin cerrar sus sockets, así que el
-    // servidor —que admite 60 conexiones— se queda sin ninguna con apenas una
-    // docena congeladas, y a partir de ahí toda consulta espera hasta que la
-    // función muere por tiempo y deja su conexión clavada.
-    max: process.env.NODE_ENV === 'production' ? 2 : 10,
-    // Que la conexión ociosa se cierre antes de que la instancia se congele
-    // con ella abierta.
-    idle_timeout: 5,
-    // Recicla la conexión cada diez minutos: una que el pooler ya dio por
-    // muerta no se queda en el bolsillo de esta instancia.
-    max_lifetime: 600,
+    max: process.env.NODE_ENV === 'production' ? 5 : 10,
+    idle_timeout: 20,
     connect_timeout: 15,
     onnotice: () => {},
     // Columnas snake_case ↔ propiedades camelCase; undefined se envía como NULL.
